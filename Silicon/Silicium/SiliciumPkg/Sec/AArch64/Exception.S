@@ -12,12 +12,21 @@
 //
 // Exception Handler
 //
-#define TO_HANDLER                         \
-  EL1_OR_EL2 (x1)                          \
-1:mrs  x1, elr_el1                        ;\
-  b    3f                                 ;\
-2:mrs  x1, elr_el2                        ;\
-3:bl   ASM_PFX (SecCommonExceptionEntry)  ;
+#define TO_HANDLER \
+  mov x4, x30 ; \
+  mov x7, sp ; \
+  mrs x6, CurrentEL ; \
+  EL1_OR_EL2 (x1) \
+1:mrs x1, elr_el1 ; \
+  mrs x2, esr_el1 ; \
+  mrs x3, far_el1 ; \
+  mrs x5, spsr_el1 ; \
+  b 3f ; \
+2:mrs x1, elr_el2 ; \
+  mrs x2, esr_el2 ; \
+  mrs x3, far_el2 ; \
+  mrs x5, spsr_el2 ; \
+3:bl ASM_PFX (SecCommonExceptionEntry) ;
 
 //
 // Excetion Vector

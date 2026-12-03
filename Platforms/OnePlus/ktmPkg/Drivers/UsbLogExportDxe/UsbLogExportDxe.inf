@@ -1,0 +1,29 @@
+[Defines]
+  INF_VERSION = 0x00010019
+  BASE_NAME = UsbLogExportDxe
+  FILE_GUID = A2F367E4-64F0-54D8-AD11-D077BDFCE03A
+  MODULE_TYPE = DXE_DRIVER
+  VERSION_STRING = 0.1
+  ENTRY_POINT = UsbLogExportDxeEntry
+[Sources]
+  UsbLogExportDxe.c
+[Packages]
+  MdePkg/MdePkg.dec
+  AdvLoggerPkg/AdvLoggerPkg.dec
+  UniXNUPkg/UniXNUPkg.dec
+[LibraryClasses]
+  AdvancedLoggerAccessLib
+  BaseLib
+  BaseMemoryLib
+  DebugLib
+  MemoryAllocationLib
+  PrintLib
+  TimerLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+[Protocols]
+  gAdvancedLoggerProtocolGuid
+  gUniXNUMenuPluginProtocolGuid
+  gEfiUsbFunctionIoProtocolGuid
+[Depex]
+  gAdvancedLoggerProtocolGuid

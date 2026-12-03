@@ -1,0 +1,30 @@
+[Defines]
+  INF_VERSION = 0x00010019
+  BASE_NAME = UsbLogProbeDxe
+  FILE_GUID = 1A941527-54C0-5FEF-BF98-17786490588C
+  MODULE_TYPE = DXE_DRIVER
+  VERSION_STRING = 0.1
+  ENTRY_POINT = UsbLogProbeDxeEntry
+[Sources]
+  UsbLogProbeDxe.c
+[Packages]
+  MdePkg/MdePkg.dec
+  AdvLoggerPkg/AdvLoggerPkg.dec
+  QcomPkg/QcomPkg.dec
+  UniXNUPkg/UniXNUPkg.dec
+[LibraryClasses]
+  AdvancedLoggerAccessLib
+  BaseMemoryLib
+  BaseLib
+  DebugLib
+  MemoryAllocationLib
+  PrintLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+[Protocols]
+  gAdvancedLoggerProtocolGuid
+  gUniXNUMenuPluginProtocolGuid
+  gEfiUsbfnIoProtocolGuid
+  gEfiUsbDeviceProtocolGuid
+[Depex]
+  gAdvancedLoggerProtocolGuid

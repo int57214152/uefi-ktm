@@ -1,0 +1,47 @@
+diff --git a/MdeModulePkg/Library/UefiBootManagerLib/BmBoot.c b/MdeModulePkg/Library/UefiBootManagerLib/BmBoot.c
+index c95a631..3cab3fc 100644
+--- a/MdeModulePkg/Library/UefiBootManagerLib/BmBoot.c
++++ b/MdeModulePkg/Library/UefiBootManagerLib/BmBoot.c
+@@ -2201,8 +2201,9 @@ EfiBootManagerBoot (
+ 
+   REPORT_STATUS_CODE (EFI_PROGRESS_CODE, PcdGet32 (PcdProgressCodeOsLoaderStart));
+ 
++  DEBUG ((DEBUG_LOAD, "KTM R8 StartImage Boot%04x %s\n", BootOption->OptionNumber, BootOption->Description));
+   Status = gBS->StartImage (ImageHandle, &BootOption->ExitDataSize, &BootOption->ExitData);
+-  DEBUG ((DEBUG_INFO | DEBUG_LOAD, "Image Return Status = %r\n", Status));
++  DEBUG ((DEBUG_INFO | DEBUG_LOAD, "KTM R8 Image Return Status = %r\n", Status));
+   BootOption->Status = Status;
+ 
+   //
+diff --git a/MdeModulePkg/Universal/BdsDxe/BdsEntry.c b/MdeModulePkg/Universal/BdsDxe/BdsEntry.c
+index d3c1dff..44da7e1 100644
+--- a/MdeModulePkg/Universal/BdsDxe/BdsEntry.c
++++ b/MdeModulePkg/Universal/BdsDxe/BdsEntry.c
+@@ -414,7 +414,9 @@ BootBootOptions (
+     // All the driver options should have been processed since
+     // now boot will be performed.
+     //
++    DEBUG ((DEBUG_LOAD, "KTM R8 BDS attempt Boot%04x %s\n", BootOptions[Index].OptionNumber, BootOptions[Index].Description));
+     EfiBootManagerBoot (&BootOptions[Index]);
++    DEBUG ((DEBUG_LOAD, "KTM R8 BDS result=%r\n", BootOptions[Index].Status));
+ 
+     //
+     // If infinite retries is enabled, do not break out of the loop.
+@@ -925,6 +927,8 @@ BdsEntry (
+   //
+   PERF_INMODULE_BEGIN ("PlatformBootManagerBeforeConsole");
+   PlatformBootManagerBeforeConsole ();
++  DEBUG ((DEBUG_LOAD, "KTM R8 BDS before-console returned\n"));
++
+   PERF_INMODULE_END ("PlatformBootManagerBeforeConsole");
+ 
+   //
+@@ -970,6 +974,8 @@ BdsEntry (
+   //
+   PERF_INMODULE_BEGIN ("PlatformBootManagerAfterConsole");
+   PlatformBootManagerAfterConsole ();
++  DEBUG ((DEBUG_LOAD, "KTM R8 BDS after-console returned\n"));
++
+   PERF_INMODULE_END ("PlatformBootManagerAfterConsole");
+ 
+   //

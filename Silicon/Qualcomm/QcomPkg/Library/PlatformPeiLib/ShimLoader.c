@@ -1,3 +1,4 @@
+#include <Library/DebugLib.h>
 #include <Library/BaseLib.h>
 #include <Library/ConfigurationMapLib.h>
 #include <Library/ConfigurationMapHelperLib.h>
@@ -9,13 +10,32 @@
 #include "ShimLibraries/EFIUefiConfig.h"
 #include "PlatformPei.h"
 
+STATIC
+EFI_STATUS
+EFIAPI
+KtmLocateMemoryRegionByName (
+  IN CHAR8 *RegionName,
+  OUT EFI_MEMORY_REGION_DESCRIPTOR *Descriptor)
+{
+  EFI_STATUS Status;
+  Status = LocateMemoryRegionByName (RegionName, Descriptor);
+  if ((RegionName != NULL) && !AsciiStriCmp (RegionName, "CPU_Vectors")) {
+    DEBUG ((EFI_D_WARN, "KTM R3 vector call: %r\n", Status));
+    if (!EFI_ERROR (Status) && (Descriptor != NULL)) {
+      DEBUG ((EFI_D_WARN, "KTM R3 vector addr: 0x%lx\n", Descriptor->Address));
+      DEBUG ((EFI_D_WARN, "KTM R3 vector size: 0x%lx\n", Descriptor->Length));
+    }
+  }
+  return Status;
+}
+
 //
 // UEFI Config Library
 //
 EFI_UEFI_CONFIG_LIBRARY
 ConfigLib = {
   0x10002,
-  LocateMemoryRegionByName,
+  KtmLocateMemoryRegionByName,
   LocateConfigurationEntryString,
   LocateConfigurationEntry32,
   LocateConfigurationEntry64, 
@@ -72,6 +92,11 @@ ShimLoadLib (
     }
 
     // Pass Library Instance
+    if (!AsciiStriCmp (LibName, "UEFI Config Lib")) {
+      DEBUG ((EFI_D_WARN, "KTM R3 cfg load rev: 0x%x\n", LibVersion));
+      DEBUG ((EFI_D_WARN, "KTM R3 cfg table: %p\n", gShimLibraryInstanceData[i].LibIntf));
+      DEBUG ((EFI_D_WARN, "KTM R3 cfg getter: %p\n", KtmLocateMemoryRegionByName));
+    }
     *LibIntf = gShimLibraryInstanceData[i].LibIntf;
 
     return EFI_SUCCESS;

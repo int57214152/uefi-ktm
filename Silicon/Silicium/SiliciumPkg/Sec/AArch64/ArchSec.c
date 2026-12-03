@@ -11,7 +11,13 @@
 VOID
 SecCommonExceptionEntry (
   IN UINT32 Type,
-  IN UINTN  LR)
+  IN UINTN  LR,
+  IN UINTN  Syndrome,
+  IN UINTN  FaultAddress,
+  IN UINTN  CallerLr,
+  IN UINTN  SavedPstate,
+  IN UINTN  CurrentEl,
+  IN UINTN  EntrySp)
 {
   CHAR8 Buffer[100];
   UINTN CharCount;
@@ -40,6 +46,19 @@ SecCommonExceptionEntry (
   }
 
   // Show Exception Message
+  SerialPortWrite ((UINT8 *)Buffer, CharCount);
+
+  CharCount = AsciiSPrint (Buffer, sizeof (Buffer), "KTM R3 CurrentEL=0x%lx\n", CurrentEl);
+  SerialPortWrite ((UINT8 *)Buffer, CharCount);
+  CharCount = AsciiSPrint (Buffer, sizeof (Buffer), "KTM R3 ESR=0x%lx\n", Syndrome);
+  SerialPortWrite ((UINT8 *)Buffer, CharCount);
+  CharCount = AsciiSPrint (Buffer, sizeof (Buffer), "KTM R3 FAR=0x%lx\n", FaultAddress);
+  SerialPortWrite ((UINT8 *)Buffer, CharCount);
+  CharCount = AsciiSPrint (Buffer, sizeof (Buffer), "KTM R3 LR=0x%lx\n", CallerLr);
+  SerialPortWrite ((UINT8 *)Buffer, CharCount);
+  CharCount = AsciiSPrint (Buffer, sizeof (Buffer), "KTM R3 SPSR=0x%lx\n", SavedPstate);
+  SerialPortWrite ((UINT8 *)Buffer, CharCount);
+  CharCount = AsciiSPrint (Buffer, sizeof (Buffer), "KTM R3 SPentry=0x%lx\n", EntrySp);
   SerialPortWrite ((UINT8 *)Buffer, CharCount);
 
   // CPU Dead Loop

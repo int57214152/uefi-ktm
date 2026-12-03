@@ -1,0 +1,47 @@
+diff --git a/UefiCpuPkg/Library/CpuExceptionHandlerLib/AArch64/CpuExceptionHandlerLib.c b/UefiCpuPkg/Library/CpuExceptionHandlerLib/AArch64/CpuExceptionHandlerLib.c
+index 9116ba9..c54e951 100644
+--- a/UefiCpuPkg/Library/CpuExceptionHandlerLib/AArch64/CpuExceptionHandlerLib.c
++++ b/UefiCpuPkg/Library/CpuExceptionHandlerLib/AArch64/CpuExceptionHandlerLib.c
+@@ -307,6 +307,42 @@ DumpCpuContext (
+   CharCount = AsciiSPrint (Buffer, sizeof (Buffer), "\n\n%a Exception at 0x%016lx\n", mExceptionTypeString[ExceptionType], SystemContext.SystemContextAArch64->ELR);
+   SerialPortWrite ((UINT8 *)Buffer, CharCount);
+ 
++  // KTM R4: serial output before optional stack walking; no allocations.
++  CharCount = AsciiSPrint (Buffer, sizeof (Buffer), "KTM R4 ELR=0x%lx\n", SystemContext.SystemContextAArch64->ELR);
++  SerialPortWrite ((UINT8 *)Buffer, CharCount);
++  CharCount = AsciiSPrint (Buffer, sizeof (Buffer), "KTM R4 CurrentEL=0x%lx\n", ArmReadCurrentEL ());
++  SerialPortWrite ((UINT8 *)Buffer, CharCount);
++  CharCount = AsciiSPrint (Buffer, sizeof (Buffer), "KTM R4 ESR=0x%lx\n", SystemContext.SystemContextAArch64->ESR);
++  SerialPortWrite ((UINT8 *)Buffer, CharCount);
++  CharCount = AsciiSPrint (Buffer, sizeof (Buffer), "KTM R4 FAR=0x%lx\n", SystemContext.SystemContextAArch64->FAR);
++  SerialPortWrite ((UINT8 *)Buffer, CharCount);
++  CharCount = AsciiSPrint (Buffer, sizeof (Buffer), "KTM R4 LR=0x%lx\n", SystemContext.SystemContextAArch64->LR);
++  SerialPortWrite ((UINT8 *)Buffer, CharCount);
++  CharCount = AsciiSPrint (Buffer, sizeof (Buffer), "KTM R4 SP=0x%lx\n", SystemContext.SystemContextAArch64->SP);
++  SerialPortWrite ((UINT8 *)Buffer, CharCount);
++  CharCount = AsciiSPrint (Buffer, sizeof (Buffer), "KTM R4 FP=0x%lx\n", SystemContext.SystemContextAArch64->FP);
++  SerialPortWrite ((UINT8 *)Buffer, CharCount);
++  CharCount = AsciiSPrint (Buffer, sizeof (Buffer), "KTM R4 SPSR=0x%lx\n", SystemContext.SystemContextAArch64->SPSR);
++  SerialPortWrite ((UINT8 *)Buffer, CharCount);
++  CharCount = AsciiSPrint (Buffer, sizeof (Buffer), "KTM R4 X0=0x%lx\n", SystemContext.SystemContextAArch64->X0);
++  SerialPortWrite ((UINT8 *)Buffer, CharCount);
++  CharCount = AsciiSPrint (Buffer, sizeof (Buffer), "KTM R4 X1=0x%lx\n", SystemContext.SystemContextAArch64->X1);
++  SerialPortWrite ((UINT8 *)Buffer, CharCount);
++  CharCount = AsciiSPrint (Buffer, sizeof (Buffer), "KTM R4 X2=0x%lx\n", SystemContext.SystemContextAArch64->X2);
++  SerialPortWrite ((UINT8 *)Buffer, CharCount);
++  CharCount = AsciiSPrint (Buffer, sizeof (Buffer), "KTM R4 X3=0x%lx\n", SystemContext.SystemContextAArch64->X3);
++  SerialPortWrite ((UINT8 *)Buffer, CharCount);
++  CharCount = AsciiSPrint (Buffer, sizeof (Buffer), "KTM R4 X4=0x%lx\n", SystemContext.SystemContextAArch64->X4);
++  SerialPortWrite ((UINT8 *)Buffer, CharCount);
++  CharCount = AsciiSPrint (Buffer, sizeof (Buffer), "KTM R4 X5=0x%lx\n", SystemContext.SystemContextAArch64->X5);
++  SerialPortWrite ((UINT8 *)Buffer, CharCount);
++  CharCount = AsciiSPrint (Buffer, sizeof (Buffer), "KTM R4 X6=0x%lx\n", SystemContext.SystemContextAArch64->X6);
++  SerialPortWrite ((UINT8 *)Buffer, CharCount);
++  CharCount = AsciiSPrint (Buffer, sizeof (Buffer), "KTM R4 X7=0x%lx\n", SystemContext.SystemContextAArch64->X7);
++  SerialPortWrite ((UINT8 *)Buffer, CharCount);
++  // This default handler is fatal; avoid unsafe frame-chain reads in this diagnostic.
++  CpuDeadLoop ();
++
+   // Prepare a unicode buffer for ConOut, if applicable, in case the buffer
+   // gets reused.
+   UnicodeSPrintAsciiFormat (UnicodeBuffer, MAX_PRINT_CHARS, Buffer);

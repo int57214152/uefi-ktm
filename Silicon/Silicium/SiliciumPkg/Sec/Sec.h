@@ -12,7 +12,13 @@ SecVectorTable ();
 VOID
 SecCommonExceptionEntry (
   IN UINT32 Type,
-  IN UINTN  LR
+  IN UINTN  LR,
+  IN UINTN  Syndrome,
+  IN UINTN  FaultAddress,
+  IN UINTN  CallerLr,
+  IN UINTN  SavedPstate,
+  IN UINTN  CurrentEl,
+  IN UINTN  EntrySp
   );
 
 EFI_STATUS

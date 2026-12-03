@@ -94,7 +94,20 @@ BuildXblHobs (
   }
 
   // Build Shim HOB
-  BuildGuidDataHob (&gEfiShimLibraryHobGuid, &ShimLibLoaderAddress, sizeof (ShimLibLoaderAddress));
+  {
+    VOID *ShimHobData;
+    EFI_MEMORY_REGION_DESCRIPTOR Vector = {0};
+    EFI_STATUS VectorStatus;
+    ShimHobData = BuildGuidDataHob (&gEfiShimLibraryHobGuid, &ShimLibLoaderAddress, sizeof (ShimLibLoaderAddress));
+    DEBUG ((EFI_D_WARN, "KTM R3 shim HOB data: %p\n", ShimHobData));
+    DEBUG ((EFI_D_WARN, "KTM R3 shim loader: %p\n", &ShLibraryLoader));
+    DEBUG ((EFI_D_WARN, "KTM R3 shim load fn: %p\n", ShimLoadLib));
+    VectorStatus = LocateMemoryRegionByName ("CPU_Vectors", &Vector);
+    DEBUG ((EFI_D_WARN, "KTM R3 preDXE vector: %r\n", VectorStatus));
+    if (!EFI_ERROR (VectorStatus)) {
+      DEBUG ((EFI_D_WARN, "KTM R3 preDXE addr: 0x%lx\n", Vector.Address));
+    }
+  }
 
   // Build Prodmode HOB
   BuildGuidDataHob (&gEfiProdmodeHobGuid, &Prodmode, sizeof (Prodmode));

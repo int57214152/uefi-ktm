@@ -18,6 +18,11 @@
 
 #include "Sec.h"
 
+// UINT64 boot x0, consumed by UniXNURamDiskDxe. No pointer dereference in SEC.
+STATIC CONST EFI_GUID mKtmEntryArgHobGuid = {
+  0xDAEE82E6, 0x8090, 0x4E72, { 0xBF, 0xB9, 0x78, 0xC1, 0x3C, 0xD4, 0xE3, 0x59 }
+};
+
 #ifndef MDEPKG_NDEBUG
 STATIC
 VOID
@@ -90,7 +95,7 @@ InitializeMemory (VOID)
 
 STATIC
 VOID
-SecMain (VOID)
+SecMain (UINT64 EntryArg)
 {
   EFI_STATUS Status;
 
@@ -107,6 +112,10 @@ SecMain (VOID)
   // Print Firmware Version
   PrintFirmwareVersion ();
 
+  DEBUG ((EFI_D_WARN, "KTM R3 config bridge diagnostics\n"));
+
+  DEBUG ((EFI_D_WARN, "KTM R4 DXE context capture\n"));
+
   // Initialize Debug Agent
   InitializeDebugAgent (DEBUG_AGENT_INIT_POSTMEM_SEC, NULL, NULL);
   SaveAndSetDebugTimerInterrupt (TRUE);
@@ -117,6 +126,13 @@ SecMain (VOID)
   if (EFI_ERROR (Status)) {
     return;
   }
+
+  // KTM R11: HOB list exists now; preserve the boot argument without reading it.
+  if (BuildGuidDataHob (&mKtmEntryArgHobGuid, &EntryArg, sizeof (EntryArg)) == NULL) {
+    DEBUG ((EFI_D_ERROR, "KTM R11 entry HOB allocation failed\n"));
+    return;
+  }
+  DEBUG ((EFI_D_WARN, "KTM R11 entry x0=0x%lx, UINT64 HOB published\n", EntryArg));
 
   // Build CPU HOB
   BuildCpuHob (ArmGetPhysicalAddressBits (), PcdGet8 (PcdPrePiCpuIoSize));
@@ -148,7 +164,7 @@ SecMain (VOID)
 }
 
 VOID
-SecEntry (VOID)
+SecEntry (UINT64 EntryArg)
 {
   // Disable Data Cache
   ArmDisableDataCache ();
@@ -170,5 +186,5 @@ SecEntry (VOID)
   ArmWriteVBar ((UINTN)SecVectorTable);
 
   // Enter Main SEC Function
-  SecMain ();
+  SecMain (EntryArg);
 }

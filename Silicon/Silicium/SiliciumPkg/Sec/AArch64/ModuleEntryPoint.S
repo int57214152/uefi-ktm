@@ -13,6 +13,8 @@
 .set CTRL_SPAN_BIT, BIT23
 
 ASM_FUNC (_ModuleEntryPoint)
+  // KTM R11: preserve boot FDT x0 in an AAPCS64 callee-saved register.
+  mov   x19, x0
   // Do Platform Specific Initialization
   bl    ASM_PFX (PlatformAssemblyInitialize)
 
@@ -51,13 +53,14 @@ ASM_PFX (MainEntryPoint):
   b.lt  0b
 
   // Set Jump Location
-  ldr   x0, =ASM_PFX (SecEntry)
+  ldr   x16, =ASM_PFX (SecEntry)
 
   // Clear Frame Pointer
   mov   x29, xzr
 
   // Jump to C Code
-  blr   x0
+  mov   x0, x19
+  blr   x16
 
   // Do Infinite Spin
   b     .
